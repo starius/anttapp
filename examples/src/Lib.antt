@@ -1,0 +1,134 @@
+pub mod ReadingExercises
+
+from Prim.Native.Nat use suc, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, ltb
+from native.List use get_elem?, length
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌, inr, ◌↔◌, ◌≢◌
+from std.Option use none, some
+from std.Path use refl, ◌≡◌
+
+-- Complete companion examples for the reading excerpts. No permitted axioms or holes.
+claim : ◌≡◌ {A = ℕ} 5 5
+claim = refl
+name-example : 8 + 1 ≡ 9
+name-example = refl
+self-bound : (n : ℕ) → n ≤ n
+self-bound n = omega
+small-to-larger : (n : ℕ) → n < 5 → n < 8
+small-to-larger n h = omega
+chain : (a b : ℕ) → a < b → b < 10 → a < 10
+chain a b h₁ h₂ = omega
+successor-bound : (n : ℕ) → n < 5 → n + 1 < 6
+successor-bound n h = omega
+both : (3 ≤ 5) × (5 ≤ 8)
+both = (omega, omega)
+either : (◌≡◌ {A = ℕ} 1 0) ⊎ (◌≡◌ {A = ℕ} 1 1)
+either = inr refl
+witness : (n : ℕ) × (n < 5)
+witness = (2, omega)
+larger-witness : (n : ℕ) → (m : ℕ) × (n < m)
+larger-witness n = (n + 1, omega)
+nonzero : ◌≢◌ {A = ℕ} 7 0
+nonzero h = omega
+both-directions : {P Q : Type 0} → P ↔ Q → Q → P
+both-directions e h = e.1 h
+list-length : length {A = ℕ} [ 8, 8, 8 ] ≡ 3
+list-length = refl
+list-lookup : get_elem? {A = ℕ} [ 4, 7, 9 ] 1 ≡ some 7
+list-lookup = refl
+list-absent : get_elem? {A = ℕ} [ 4, 7, 9 ] 3 ≡ none
+list-absent = refl
+list-append : ◌≡◌ {A = List ℕ} ([ 2, 5 ] ++ [ 5 ]) [ 2, 5, 5 ]
+list-append = refl
+test : ltb 2 5 ≡ true
+test = refl
+choice : ◌≡◌ {A = ℕ} (cond false 7 9) 9
+choice = refl
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+larger-example : larger 8 3 ≡ 8
+larger-example = refl
+larger-tie : larger 6 6 ≡ 6
+larger-tie = refl
+abbrev Bounded : ℕ → Type 0
+Bounded n = n < 10
+bounded-example : Bounded 7
+bounded-example = omega
+lambda-example : (λ (n : ℕ). n + 1) 4 ≡ 5
+lambda-example = refl
+
+firstOrZero : List ℕ → ℕ
+firstOrZero [] = 0
+firstOrZero (x ∷ _) = x
+first-example : firstOrZero [ 7, 2 ] ≡ 7
+unfolding firstOrZero
+first-example = refl
+first-empty : firstOrZero [] ≡ 0
+unfolding firstOrZero
+first-empty = refl
+
+record Span : Type 0 where
+  lo : ℕ
+  hi : ℕ
+  ordered : lo ≤ hi
+span-example : Span
+span-example = record { lo = 4; hi = 4; ordered = omega }
+get-order : (s : Span) → s.lo ≤ s.hi
+get-order s = s.ordered
+pair-witness : (p : (n : ℕ) × (n < 5)) → ℕ
+pair-witness p = p.0
+
+pub record Set : Type 0 where
+  pub has : ℕ → Bool
+  pub size : ℕ
+abbrev pub Adds : ℕ → (before after : Set) → Type 0
+Adds key before after = (k : ℕ) → after.has k ≡ (eqb k key || before.has k)
+-- Adds deliberately leaves size unspecified. This companion realizes that fact.
+abbrev empty : Set
+empty = record { has = λ _. false; size = 0 }
+abbrev inserted : Set
+inserted = record { has = λ k. eqb k 7; size = 999 }
+adds-with-unconstrained-size : Adds 7 empty inserted
+adds-with-unconstrained-size k = grind
+
+keep : {A : Type 0} → A → A
+keep x = x
+mod _ (f : ℕ → ℕ) (hf : (n : ℕ) → f n < 10) where
+  bound : f 3 < 10
+  bound = hf 3
+
+record Laws (A : Type 0) : Type 0 where
+  value : A → A
+useValue : {A : Type 0} → ⦃laws : Laws A⦄ → A → A
+useValue ⦃laws⦄ x = laws.value x
+natural-subtraction : 2 - 5 ≡ 0
+natural-subtraction = refl
+impossible-premise : (n : ℕ) → n < 0 → ◌≡◌ {A = ℕ} 7 8
+impossible-premise n h = absurd omega
+
+keepEvidence : {P : Type 0} → P → P
+keepEvidence h = h
+same : (n : ℕ) → n ≡ n
+same n = refl
+apply : {P Q : Type 0} → (P → Q) → P → Q
+apply f h = f h
+
+count : List ℕ → ℕ
+count [] = 0
+count (x ∷ xs) = suc (count xs)
+count-example : count [ 7, 9 ] ≡ 2
+unfolding count
+count-example = refl
+abbrev Below : ℕ → List ℕ → Type 0
+Below limit [] = Unit {0}
+Below limit (x ∷ xs) = (x < limit) × Below limit xs
+below-property : Below 5 [ 2, 4, 2 ]
+below-property = (omega, (omega, (omega, tt)))
+abbrev below : ℕ → List ℕ → List ℕ
+below limit [] = []
+below limit (x ∷ xs) = cond (ltb x limit) [ x ] [] ++ below limit xs
+filter-example : below 5 [ 2, 7, 2 ] ≡ [ 2, 2 ]
+filter-example = refl

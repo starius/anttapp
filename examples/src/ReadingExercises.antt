@@ -1,0 +1,71 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from native.List use get_elem?, length
+from std.Bool use cond
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use some
+from std.Path use refl, ◌≡◌
+
+-- Complete checks for the added exercises. These are ordinary AnTT examples,
+-- not generated Rattle contracts or a replacement for its compiler pipeline.
+
+transitive-bound : (a b : ℕ) → a < b → b < 20 → a < 20
+transitive-bound a b hab hb = omega
+shift-bound : (n : ℕ) → n < 7 → n + 2 < 9
+shift-bound n h = omega
+interval : (2 ≤ 6) × (6 ≤ 9)
+interval = (omega, omega)
+chosen-index : (i : ℕ) × (i < 8)
+chosen-index = (7, omega)
+third-evidence : (p : (n : ℕ) × (n < 5) × (n < 8)) → p.0 < 8
+third-evidence p = p.2
+lookup-position : get_elem? {A = ℕ} [ 3, 9, 6 ] 1 ≡ some 9
+lookup-position = refl
+
+abbrev smaller : ℕ → ℕ → ℕ
+smaller a b = cond (ltb a b) a b
+smaller-chooses : smaller 6 2 ≡ 2
+smaller-chooses = refl
+smaller-bounds : (a b : ℕ) → (smaller a b ≤ a) × (smaller a b ≤ b)
+smaller-bounds a b = grind
+
+score : List ℕ → ℕ
+score [] = 0
+score (x ∷ xs) = 2 + score xs
+score-example : score [ 9, 7, 4 ] ≡ 6
+unfolding score
+score-example = refl
+
+abbrev AtMost : ℕ → List ℕ → Type 0
+AtMost limit [] = Unit {0}
+AtMost limit (x ∷ xs) = (x ≤ limit) × AtMost limit xs
+inclusive-property : AtMost 5 [ 5, 2 ]
+inclusive-property = (omega, (omega, tt))
+
+abbrev atLeast : ℕ → List ℕ → List ℕ
+atLeast limit [] = []
+atLeast limit (x ∷ xs) = cond (ltb x limit) [] [ x ] ++ atLeast limit xs
+filter-swapped-branches : atLeast 5 [ 3, 5, 8, 2 ] ≡ [ 5, 8 ]
+filter-swapped-branches = refl
+
+record PositiveSpan : Type 0 where
+  lo : ℕ
+  hi : ℕ
+  ordered : lo < hi
+positive-span : PositiveSpan
+positive-span = record { lo = 2; hi = 3; ordered = omega }
+
+-- A small record illustrates projection binding and list facts. It is a
+-- teaching stand-in, not the definition of Rattle's shared-reference model.
+record SharedBytes : Type 0 where
+  now : List ℕ
+abbrev three-bytes : SharedBytes
+three-bytes = record { now = [ 4, 7, 9 ] }
+reference-projection : length three-bytes.now ≡ 3
+reference-projection = refl
+reference-grouping : (xs : SharedBytes) → length xs.now ≡ length (xs.now)
+reference-grouping xs = refl
+positive-length : (xs : SharedBytes) → length xs.now ≡ 3 → 0 < length xs.now
+positive-length xs h = omega
+zero-byte-still-nonempty : 0 < length {A = ℕ} [ 0 ]
+zero-byte-still-nonempty = omega

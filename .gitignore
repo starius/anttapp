@@ -1,0 +1,26 @@
+dist/*
+!dist/.gitkeep
+__pycache__/
+validation/*
+!validation/.gitkeep
+node_modules/
+
+# Local build links and development environments.
+/result
+/result-*
+.direnv/
+.env
+.env.*
+
+# Signing credentials always belong outside this checkout.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+*.pem
+*.key
+signing.properties
+keys/
+signing/
+.secrets/
